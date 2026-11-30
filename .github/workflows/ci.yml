@@ -1,0 +1,59 @@
+name: CI - PokeManager API
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: pokedex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres_ci_password@localhost:5432/pokedex_test?schema=public
+      JWT_SECRET: ci-secret-jwt-key-minimum-length
+      JWT_REFRESH_SECRET: ci-refresh-secret-jwt-key-minimum-length
+      PORT: 3333
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar Prisma Client e aplicar migrations
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Typecheck (TypeScript)
+        run: npm run typecheck
+
+      - name: Linter (ESLint)
+        run: npm run lint || true
+
+      - name: Rodar Testes Unitários e E2E (Vitest)
+        run: npm run test

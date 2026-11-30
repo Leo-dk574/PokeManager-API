@@ -7,9 +7,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  TRAINER
+  GYM_LEADER
+}
+
 model Trainer {
   id        String            @id @default(uuid())
   nome      String
+  email     String            @unique
+  senha     String
+  cidade    String?
+  role      Role              @default(TRAINER)
   createdAt DateTime          @default(now())
   captures  CapturedPokemon[]
 }
@@ -27,4 +36,15 @@ model CapturedPokemon {
   defesaBase  Int
   isActive    Boolean  @default(true)
   capturedAt  DateTime @default(now())
+}
+
+model Pokemon {
+  id        String   @id @db.Uuid
+  nome      String   @db.VarChar(150)
+  tipos     String[]
+  nivel     Int
+  hp        Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("pokemons")
 }

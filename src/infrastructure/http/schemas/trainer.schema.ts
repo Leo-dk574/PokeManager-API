@@ -11,3 +11,7 @@ export const capturePokemonBodySchema = z.object({
 export const trainerIdParamSchema = z.object({
   id: z.string().uuid('ID de treinador inválido (deve ser UUID).'),
 });
+
+export const updateTrainerRoleSchema = z.object({
+  role: z.enum(['TRAINER', 'GYM_LEADER']),
+});

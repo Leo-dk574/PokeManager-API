@@ -6,7 +6,11 @@ import { CapturedPokemon } from '../../../domain/entities/captured-pokemon';
 export class PrismaTrainerRepository implements ITrainerRepository {
   async create(nome: string): Promise<Trainer> {
     return await prisma.trainer.create({
-      data: { nome },
+      data: {
+        nome,
+        email: `${nome.toLowerCase().replace(/\s+/g, '.')}.${Date.now()}@legacy.poke.com`,
+        senha: 'legacy_account_no_password',
+      },
     });
   }
 
