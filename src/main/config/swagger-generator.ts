@@ -8,11 +8,13 @@ const doc = {
     description:
       'API de gerenciamento de Pokémons desenvolvida para a disciplina Tópicos Especiais em Engenharia de Software (UFF)',
   },
-  host: 'localhost:3333',
-  schemes: ['http'],
   consumes: ['application/json'],
   produces: ['application/json'],
   tags: [
+    {
+      name: 'Auth',
+      description: 'Endpoints de autenticação e registro de treinadores',
+    },
     {
       name: 'Pokemons',
       description: 'Endpoints de gerenciamento do catálogo de Pokémons',
@@ -24,6 +26,10 @@ const doc = {
     {
       name: 'Pokedex',
       description: 'Endpoints de gerenciamento da Pokédex / Capturas',
+    },
+    {
+      name: 'Team',
+      description: 'Endpoints de gerenciamento do time do treinador',
     },
   ],
   definitions: {
@@ -46,13 +52,15 @@ const doc = {
   },
 };
 
-const outputFile = path.resolve(__dirname, 'swagger-output.json');
+const outputFile = path.resolve(process.cwd(), 'swagger-output.json');
 
 const endpointsFiles = [
-  path.resolve(__dirname, '../server.ts'),
+  path.resolve(__dirname, '../app.ts'),
+  path.resolve(__dirname, '../../infrastructure/http/routes/auth.routes.ts'),
   path.resolve(__dirname, '../../infrastructure/http/routes/pokemon.routes.ts'),
   path.resolve(__dirname, '../../infrastructure/http/routes/trainer.routes.ts'),
-  path.resolve(__dirname, '../../infrastructure/http/routes/pokedex.routes.ts'), 
+  path.resolve(__dirname, '../../infrastructure/http/routes/pokedex.routes.ts'),
+  path.resolve(__dirname, '../../infrastructure/http/routes/team.routes.ts'),
 ];
 
 swaggerAutogen({ openapi: '3.0.0' })(outputFile, endpointsFiles, doc);
