@@ -9,7 +9,7 @@ COPY package*.json ./
 COPY prisma ./prisma/
 RUN npm ci
 
-# Stage 2: Builder (Geração do Prisma Client, Swagger e compilação TS)
+# Stage 2: Builder (Geração do Prisma Client, compilação TS e Swagger)
 FROM node:20-alpine AS builder
 WORKDIR /app
 
@@ -20,6 +20,7 @@ COPY . .
 
 RUN npx prisma generate
 RUN npm run build
+RUN npm run swagger
 
 # Stage 3: Runner (Imagem final enxuta para produção)
 FROM node:20-alpine AS runner
@@ -34,6 +35,7 @@ COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/swagger-output.json ./swagger-output.json
 
 EXPOSE 3333
 
