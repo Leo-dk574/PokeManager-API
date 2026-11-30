@@ -8,6 +8,16 @@ const doc = {
     description:
       'API de gerenciamento de Pokémons desenvolvida para a disciplina Tópicos Especiais em Engenharia de Software (UFF)',
   },
+  servers: [
+    {
+      url: 'https://pokemanager-api-tvj5.onrender.com',
+      description: 'Servidor de Produção (Render)',
+    },
+    {
+      url: 'http://localhost:3333',
+      description: 'Servidor Local',
+    },
+  ],
   consumes: ['application/json'],
   produces: ['application/json'],
   tags: [
